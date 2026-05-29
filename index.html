@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Retro</title>
+    
+    <!-- Importação do Tailwind CSS para layout responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fontes do Google para o visor digital e logotipo -->
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos personalizados para o visual Retrô */
+        body {
+            background-color: #2c3e50;
+            background-image: radial-gradient(#4b6584 2px, transparent 2px);
+            background-size: 24px 24px;
+            font-family: 'Arial', sans-serif;
+            touch-action: manipulation; /* Evita zoom duplo em dispositivos móveis */
+        }
+        
+        .calc-casing {
+            background-color: #dfd8c8; /* Bege vintage */
+            box-shadow: 
+                inset -4px -4px 10px rgba(0,0,0,0.1),
+                inset 4px 4px 10px rgba(255,255,255,0.7),
+                12px 12px 25px rgba(0,0,0,0.5);
+            border: 1px solid #b0a999;
+        }
+
+        .calc-screen-container {
+            background-color: #222;
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.8), 1px 1px 1px rgba(255,255,255,0.5);
+        }
+
+        .calc-screen {
+            background-color: #8b997c; /* Verde LCD clássico */
+            font-family: 'VT323', monospace;
+            box-shadow: 
+                inset 4px 4px 8px rgba(0,0,0,0.3), 
+                inset -2px -2px 4px rgba(255,255,255,0.2);
+            color: #1a1f18; /* Cor do texto LCD escuro */
+            text-shadow: 1px 1px 0px rgba(139,153,124,0.6);
+            /* Simulação de reflexo no vidro */
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calc-screen::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(255,255,255,0.1) 0%,
+                rgba(255,255,255,0.05) 40%,
+                rgba(255,255,255,0) 50%
+            );
+            transform: rotate(30deg);
+            pointer-events: none;
+        }
+
+        .calc-brand {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.65rem;
+            color: #555;
+            text-shadow: 1px 1px 0px rgba(255,255,255,0.7);
+            letter-spacing: 1px;
+        }
+
+        .solar-panel {
+            background: linear-gradient(to right, #333 0%, #222 20%, #333 40%, #222 60%, #333 80%, #222 100%);
+            border: 2px solid #111;
+            box-shadow: inset 1px 1px 3px rgba(0,0,0,0.9), 1px 1px 1px rgba(255,255,255,0.4);
+            display: flex;
+            justify-content: space-evenly;
+        }
+        
+        .solar-line {
+            width: 1px;
+            height: 100%;
+            background-color: #000;
+        }
+
+        /* Estilos dos Botões 3D */
+        .btn-retro {
+            position: relative;
+            font-weight: 700;
+            font-size: 1.25rem;
+            border-radius: 6px;
+            transition: all 0.05s ease;
+            user-select: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Botões de Números */
+        .btn-num { 
+            background-color: #f4f0e6; 
+            color: #333; 
+            box-shadow: 0 6px 0 #b3b0a6, 0 8px 10px rgba(0,0,0,0.2); 
+            border: 1px solid #c9c5ba;
+        }
+        .btn-num:active { 
+            transform: translateY(6px); 
+            box-shadow: 0 0 0 #b3b0a6, 0 2px 2px rgba(0,0,0,0.2); 
+        }
+
+        /* Botões de Operadores */
+        .btn-op { 
+            background-color: #4a4a4a; 
+            color: #fff; 
+            box-shadow: 0 6px 0 #2a2a2a, 0 8px 10px rgba(0,0,0,0.2); 
+            border: 1px solid #333;
+        }
+        .btn-op:active { 
+            transform: translateY(6px); 
+            box-shadow: 0 0 0 #2a2a2a, 0 2px 2px rgba(0,0,0,0.2); 
+        }
+
+        /* Botões de Ação (Clear/Del) */
+        .btn-action { 
+            background-color: #d9534f; 
+            color: #fff; 
+            box-shadow: 0 6px 0 #a03532, 0 8px 10px rgba(0,0,0,0.2); 
+            border: 1px solid #c9302c;
+        }
+        .btn-action:active { 
+            transform: translateY(6px); 
+            box-shadow: 0 0 0 #a03532, 0 2px 2px rgba(0,0,0,0.2); 
+        }
+
+        /* Botão de Igual (Enter) */
+        .btn-equal { 
+            background-color: #f0ad4e; 
+            color: #fff; 
+            box-shadow: 0 6px 0 #d58512, 0 8px 10px rgba(0,0,0,0.2); 
+            border: 1px solid #eea236;
+        }
+        .btn-equal:active { 
+            transform: translateY(6px); 
+            box-shadow: 0 0 0 #d58512, 0 2px 2px rgba(0,0,0,0.2); 
+        }
+
+        /* Piscar cursor */
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Corpo da Calculadora -->
+    <div class="calc-casing w-full max-w-sm rounded-2xl p-6 sm:p-8 flex flex-col gap-6 relative">
+        
+        <!-- Cabeçalho (Logo e Painel Solar) -->
+        <div class="flex justify-between items-end">
+            <div class="calc-brand mb-1">DATA-MATH<br><span class="text-[0.45rem] text-gray-500">ELECTRONIC CALCULATOR</span></div>
+            <div class="solar-panel w-24 h-8 rounded-sm">
+                <div class="solar-line"></div>
+                <div class="solar-line"></div>
+                <div class="solar-line"></div>
+                <div class="solar-line"></div>
+            </div>
+        </div>
+
+        <!-- Tela LCD -->
+        <div class="calc-screen-container">
+            <div class="calc-screen h-24 rounded flex flex-col items-end justify-between p-2">
+                <!-- Visor Secundário (Operação anterior) -->
+                <div id="visor-anterior" class="text-xl h-6 opacity-70 tracking-widest break-all overflow-hidden w-full text-right"></div>
+                
+                <!-- Visor Principal -->
+                <div class="w-full flex items-end justify-end overflow-hidden">
+                    <span id="visor-atual" class="text-5xl tracking-tight block truncate">0</span>
+                    <span id="cursor" class="text-5xl cursor-blink ml-1 opacity-0">_</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teclado -->
+        <div class="grid grid-cols-4 gap-4 sm:gap-5 mt-2">
+            <!-- Linha 1 -->
+            <button class="btn-retro btn-action h-14" onclick="limparTudo()">AC</button>
+            <button class="btn-retro btn-action h-14" onclick="apagarUltimo()">DEL</button>
+            <button class="btn-retro btn-op h-14 text-2xl" onclick="escolherOperacao('%')">%</button>
+            <button class="btn-retro btn-op h-14 text-2xl" onclick="escolherOperacao('/')">÷</button>
+
+            <!-- Linha 2 -->
+            <button class="btn-retro btn-num h-14" onclick="adicionarNumero('7')">7</button>
+            <button class="btn-retro btn-num h-14" onclick="adicionarNumero('8')">8</button>
+            <button class="btn-retro btn-num h-14" onclick="adicionarNumero('9')">9</button>
+            <button class="btn-retro btn-op h-14 text-2xl" onclick="escolherOperacao('*')">×</button>
+
+            <!-- Linha 3 -->
+            <button class="btn-retro btn-num h-14" onclick="adicionarNumero('4')">4</button>
+            <button class="btn-retro btn-num h-14" onclick="adicionarNumero('5')">5</button>
+            <button class="btn-retro btn-num h-14" onclick="adicionarNumero('6')">6</button>
+            <button class="btn-retro btn-op h-14 text-2xl" onclick="escolherOperacao('-')">-</button>
+
+            <!-- Linha 4 -->
+            <button class="btn-retro btn-num h-14" onclick="adicionarNumero('1')">1</button>
+            <button class="btn-retro btn-num h-14" onclick="adicionarNumero('2')">2</button>
+            <button class="btn-retro btn-num h-14" onclick="adicionarNumero('3')">3</button>
+            <button class="btn-retro btn-op h-14 text-2xl" onclick="escolherOperacao('+')">+</button>
+
+            <!-- Linha 5 -->
+            <button class="btn-retro btn-num h-14 col-span-2" onclick="adicionarNumero('0')">0</button>
+            <button class="btn-retro btn-num h-14 text-2xl" onclick="adicionarNumero('.')">.</button>
+            <button class="btn-retro btn-equal h-14 text-2xl" onclick="calcular()">=</button>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis de estado da calculadora
+        let operandoAtual = '0';
+        let operandoAnterior = '';
+        let operacao = undefined;
+        let aguardandoNovoNumero = false;
+
+        // Elementos do DOM
+        const elementoVisorAtual = document.getElementById('visor-atual');
+        const elementoVisorAnterior = document.getElementById('visor-anterior');
+        const elementoCursor = document.getElementById('cursor');
+
+        // Função para atualizar a tela
+        function atualizarVisor() {
+            // Formatar número para evitar que quebre o layout
+            let formatoAtual = operandoAtual;
+            
+            // Tratamento especial para mensagens de erro
+            if (formatoAtual !== 'Erro') {
+                if (formatoAtual.length > 12) {
+                    // Converter para notação científica se for muito grande
+                    const numero = parseFloat(formatoAtual);
+                    if (!isNaN(numero)) {
+                        formatoAtual = numero.toPrecision(8);
+                    }
+                }
+            }
+
+            elementoVisorAtual.innerText = formatoAtual;
+            
+            if (operacao != null) {
+                // Trocar símbolos para exibição mais bonita
+                let simboloOp = operacao;
+                if (simboloOp === '*') simboloOp = '×';
+                if (simboloOp === '/') simboloOp = '÷';
+                
+                elementoVisorAnterior.innerText = `${operandoAnterior} ${simboloOp}`;
+            } else {
+                elementoVisorAnterior.innerText = '';
+            }
+
+            // Ativar cursor apenas quando estiver digitando
+            if(operandoAtual === '0' && !aguardandoNovoNumero) {
+                elementoCursor.classList.remove('opacity-0');
+            } else {
+                elementoCursor.classList.add('opacity-0');
+            }
+        }
+
+        // Adicionar número ao visor
+        function adicionarNumero(numero) {
+            if (operandoAtual === 'Erro') limparTudo();
+
+            if (aguardandoNovoNumero) {
+                operandoAtual = numero;
+                aguardandoNovoNumero = false;
+            } else {
+                // Evitar múltiplos pontos decimais
+                if (numero === '.' && operandoAtual.includes('.')) return;
+                
+                // Limitar a quantidade de dígitos na tela LCD
+                if (operandoAtual.replace('.', '').length >= 12) return;
+
+                // Remover o zero à esquerda, a menos que seja um ponto decimal
+                if (operandoAtual === '0' && numero !== '.') {
+                    operandoAtual = numero;
+                } else {
+                    operandoAtual = operandoAtual.toString() + numero.toString();
+                }
+            }
+            atualizarVisor();
+        }
+
+        // Escolher a operação matemática
+        function escolherOperacao(op) {
+            if (operandoAtual === 'Erro') return;
+            if (operandoAtual === '') return;
+            
+            if (operandoAnterior !== '' && !aguardandoNovoNumero) {
+                calcular();
+            }
+            
+            operacao = op;
+            operandoAnterior = operandoAtual;
+            aguardandoNovoNumero = true;
+            atualizarVisor();
+        }
+
+        // Realizar o cálculo
+        function calcular() {
+            let resultado;
+            const anterior = parseFloat(operandoAnterior);
+            const atual = parseFloat(operandoAtual);
+            
+            if (isNaN(anterior) || isNaN(atual)) return;
+            
+            switch (operacao) {
+                case '+':
+                    resultado = anterior + atual;
+                    break;
+                case '-':
+                    resultado = anterior - atual;
+                    break;
+                case '*':
+                    resultado = anterior * atual;
+                    break;
+                case '/':
+                    if (atual === 0) {
+                        resultado = 'Erro'; // Tratamento para divisão por zero
+                    } else {
+                        resultado = anterior / atual;
+                    }
+                    break;
+                case '%':
+                    resultado = anterior % atual;
+                    break;
+                default:
+                    return;
+            }
+            
+            if (resultado === 'Erro') {
+                operandoAtual = resultado;
+            } else {
+                // Arredondar para evitar problemas de ponto flutuante em JS (ex: 0.1 + 0.2)
+                resultado = Math.round(resultado * 100000000) / 100000000;
+                operandoAtual = resultado.toString();
+            }
+            
+            operacao = undefined;
+            operandoAnterior = '';
+            aguardandoNovoNumero = true;
+            atualizarVisor();
+        }
+
+        // Limpar toda a calculadora (Botão AC)
+        function limparTudo() {
+            operandoAtual = '0';
+            operandoAnterior = '';
+            operacao = undefined;
+            aguardandoNovoNumero = false;
+            atualizarVisor();
+        }
+
+        // Apagar apenas o último dígito (Botão DEL)
+        function apagarUltimo() {
+            if (aguardandoNovoNumero || operandoAtual === 'Erro') {
+                limparTudo();
+                return;
+            }
+            
+            operandoAtual = operandoAtual.toString().slice(0, -1);
+            if (operandoAtual === '' || operandoAtual === '-') {
+                operandoAtual = '0';
+            }
+            atualizarVisor();
+        }
+
+        // Suporte a teclado de computador
+        document.addEventListener('keydown', (evento) => {
+            if (evento.key >= 0 && evento.key <= 9) adicionarNumero(evento.key);
+            if (evento.key === '.') adicionarNumero('.');
+            if (evento.key === '=' || evento.key === 'Enter') {
+                evento.preventDefault();
+                calcular();
+            }
+            if (evento.key === 'Backspace') apagarUltimo();
+            if (evento.key === 'Escape') limparTudo();
+            if (['+', '-', '*', '/', '%'].includes(evento.key)) {
+                escolherOperacao(evento.key);
+            }
+        });
+
+        // Inicialização
+        atualizarVisor();
+    </script>
+</body>
+</html>
